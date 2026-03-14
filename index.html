@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlasTrack · interactive prototype</title>
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fc;
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #0d3b2c 0%, #1a4d3e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.8);
+            font-weight: 500;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin: 0.2rem 0.5rem;
+            cursor: pointer;
+        }
+        .sidebar .nav-link:hover {
+            background-color: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .sidebar .nav-link.active {
+            background-color: #ffb347;
+            color: #0d3b2c;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 24px;
+            font-size: 1.2rem;
+        }
+        .navbar-top {
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,40,20,0.04);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,80,50,0.1);
+        }
+        .table-custom {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.02);
+        }
+        .btn-primary-custom {
+            background-color: #0d3b2c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 40px;
+        }
+        .btn-primary-custom:hover {
+            background-color: #1b5e45;
+        }
+        .btn-warning-custom {
+            background-color: #ffb347;
+            border: none;
+            color: #0d3b2c;
+            font-weight: 600;
+        }
+        .btn-outline-custom {
+            border: 2px solid #0d3b2c;
+            color: #0d3b2c;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+        .btn-outline-custom:hover {
+            background-color: #0d3b2c;
+            color: white;
+        }
+        .footer-bar {
+            background: white;
+            padding: 1rem;
+            border-radius: 40px 40px 0 0;
+            color: #5e6f7e;
+        }
+        .action-icon {
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+        .action-icon:hover {
+            background-color: #e9ecef;
+        }
+        .modal-content {
+            border-radius: 28px;
+            border: none;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- SIDEBAR (navigation) · schema tab removed -->
+        <div class="col-md-3 col-lg-2 px-0 position-fixed sidebar d-none d-md-block" style="width: 260px;">
+            <div class="p-4">
+                <h4 class="text-white fw-bold mb-4"><i class="bi bi-bag-heart me-2"></i>PlasTrack</h4>
+                <hr class="opacity-25">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" onclick="showSection('dashboard')"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    <a class="nav-link" onclick="showSection('inventory')"><i class="bi bi-boxes"></i> Inventory</a>
+                    <a class="nav-link" onclick="showSection('pos')"><i class="bi bi-cart3"></i> Point of Sale</a>
+                    <a class="nav-link" onclick="showSection('sales')"><i class="bi bi-graph-up"></i> Sales Report</a>
+                    <a class="nav-link" onclick="showSection('products')"><i class="bi bi-tags"></i> Products</a>
+                    <a class="nav-link" onclick="showSection('suppliers')"><i class="bi bi-truck"></i> Suppliers</a>
+                    <a class="nav-link" onclick="showSection('cash')"><i class="bi bi-cash-stack"></i> Daily Cash</a>
+                    <!-- schema tab completely removed -->
+                </nav>
+                <hr class="opacity-25 mt-5">
+                <div class="text-white-50 small mt-3">
+                    <i class="bi bi-person-circle me-2"></i>PlasTrack<br>
+                    <span class="ms-4">Pasig Palengke</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-md-9 col-lg-10 ms-auto px-0" style="margin-left: 260px;">
+            <!-- Top navbar -->
+            <div class="navbar-top d-flex justify-content-between align-items-center px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-list fs-3 d-md-none" style="cursor:pointer;" onclick="alert('Mobile menu would open')"></i>
+                    <h5 class="mb-0 fw-semibold"><span id="section-title">Dashboard</span></h5>
+                </div>
+                <div class="d-flex gap-3">
+                    <div class="position-relative" onclick="openNotificationModal()" style="cursor:pointer;">
+                        <i class="bi bi-bell fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">3</span>
+                    </div>
+                    <div><i class="bi bi-calendar3 me-1"></i> Mar 14, 2026</div>
+                </div>
+            </div>
+
+            <!-- CONTENT SECTIONS (all interactive now) -->
+            <div class="p-4">
+                <!-- ========== DASHBOARD ========== -->
+                <section id="dashboard-section">
+                    <div class="row g-4 mb-5">
+                        <div class="col-sm-6 col-lg-3" onclick="openSaleDetailsModal()">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div><span class="text-secondary">Today's Sales</span><h2 class="fw-bold mt-2">₱2,450</h2></div>
+                                    <div class="bg-success bg-opacity-10 p-3 rounded-4"><i class="bi bi-cash-stack fs-1 text-success"></i></div>
+                                </div>
+                                <small class="text-muted">↑ 12% vs yesterday</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3" onclick="openAlkansyaModal()">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div><span class="text-secondary">Alkansya (actual)</span><h2 class="fw-bold mt-2">₱2,430</h2></div>
+                                    <div class="bg-warning bg-opacity-10 p-3 rounded-4"><i class="bi bi-piggy-bank fs-1 text-warning"></i></div>
+                                </div>
+                                <small class="text-danger">₱20 discrepancy → click</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3" onclick="openLowStockModal()">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div><span class="text-secondary">Low stock items</span><h2 class="fw-bold mt-2">4 items</h2></div>
+                                    <div class="bg-danger bg-opacity-10 p-3 rounded-4"><i class="bi bi-exclamation-triangle fs-1 text-danger"></i></div>
+                                </div>
+                                <small class="text-muted">Reorder now → click</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3" onclick="openCustomersModal()">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div><span class="text-secondary">Customers today</span><h2 class="fw-bold mt-2">34</h2></div>
+                                    <div class="bg-info bg-opacity-10 p-3 rounded-4"><i class="bi bi-people fs-1 text-info"></i></div>
+                                </div>
+                                <small class="text-muted">+5 since yesterday</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- low stock table with interactive buttons -->
+                    <div class="table-custom p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-circle text-danger me-2"></i>Items below reorder level</h5>
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>Product</th><th>Term</th><th>Stock</th><th>Min stock</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr><td>Tatluhan</td><td>TATLUHAN</td><td>0</td><td>8</td><td><span class="badge bg-danger">OUT</span></td>
+                                    <td><button class="btn btn-sm btn-primary-custom" onclick="openReorderModal('Tatluhan')">Reorder</button></td>
+                                </tr>
+                                <tr><td>Pituhan Linaw</td><td>PITUHAN LINAW</td><td>1</td><td>5</td><td><span class="badge bg-warning text-dark">CRITICAL</span></td>
+                                    <td><button class="btn btn-sm btn-primary-custom" onclick="openReorderModal('Pituhan Linaw')">Reorder</button></td>
+                                </tr>
+                                <tr><td>Limahan</td><td>LIMAHAN</td><td>2</td><td>8</td><td><span class="badge bg-warning text-dark">LOW</span></td>
+                                    <td><button class="btn btn-sm btn-primary-custom" onclick="openReorderModal('Limahan')">Reorder</button></td>
+                                </tr>
+                                <tr><td>Linaw 9x14</td><td>PLASTIC LINAW</td><td>15</td><td>20</td><td><span class="badge bg-secondary">REORDER</span></td>
+                                    <td><button class="btn btn-sm btn-primary-custom" onclick="openReorderModal('Linaw 9x14')">Reorder</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn btn-primary-custom btn-sm mt-2" onclick="openPurchaseOrderModal()"><i class="bi bi-plus-circle"></i> Create purchase order</button>
+                    </div>
+                </section>
+
+                <!-- INVENTORY section (with working adjust/edit) -->
+                <section id="inventory-section" style="display:none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4><i class="bi bi-boxes me-2"></i>Current Inventory</h4>
+                        <button class="btn btn-primary-custom" onclick="openAdjustStockModal()"><i class="bi bi-plus-lg"></i> Adjust stock</button>
+                    </div>
+                    <div class="table-custom p-3">
+                        <table class="table table-hover">
+                            <thead><tr><th>Product</th><th>Size</th><th>On Hand</th><th>Min stock</th><th>Value (₱)</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr><td>Isahan Plastic Labo</td><td>8x11</td><td>5</td><td>10</td><td>60</td>
+                                    <td><i class="bi bi-pencil-square text-secondary action-icon" onclick="openEditStockModal('Isahan',5)"></i></td>
+                                </tr>
+                                <tr><td>Dalawahan</td><td>10x14</td><td>3</td><td>10</td><td>60</td>
+                                    <td><i class="bi bi-pencil-square text-secondary action-icon" onclick="openEditStockModal('Dalawahan',3)"></i></td>
+                                </tr>
+                                <tr><td>Tatluhan</td><td>12x18</td><td class="text-danger fw-bold">0</td><td>8</td><td>0</td>
+                                    <td><span class="badge bg-danger" onclick="openReorderModal('Tatluhan')" style="cursor:pointer;">reorder</span></td>
+                                </tr>
+                                <tr><td>Limahan</td><td>14x20</td><td>2</td><td>8</td><td>100</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Limahan',2)"></i></td></tr>
+                                <tr><td>Pituhan Plat</td><td>16x24</td><td>4</td><td>5</td><td>300</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Pituhan Plat',4)"></i></td></tr>
+                                <tr><td>Pituhan Linaw</td><td>16x24</td><td>1</td><td>5</td><td>150</td><td><span class="badge bg-warning" onclick="openReorderModal('Pituhan Linaw')">!</span></td></tr>
+                                <tr><td>Pituhan Roll</td><td>16x24</td><td>8</td><td>5</td><td>160</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Pituhan Roll',8)"></i></td></tr>
+                                <tr><td>Sampuan Roll</td><td>20x30</td><td>6</td><td>5</td><td>180</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Sampuan Roll',6)"></i></td></tr>
+                                <tr><td>Linaw 9x14</td><td>9x14</td><td>15</td><td>20</td><td>450</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Linaw 9x14',15)"></i></td></tr>
+                                <tr><td>Linaw 9x16</td><td>9x16</td><td>12</td><td>20</td><td>360</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Linaw 9x16',12)"></i></td></tr>
+                                <tr><td>Large Portion</td><td>—</td><td>2</td><td>5</td><td>200</td><td><i class="bi bi-pencil-square action-icon" onclick="openEditStockModal('Large Portion',2)"></i></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- POS section (buttons working) -->
+                <section id="pos-section" style="display:none;">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="bg-white p-4 rounded-4 shadow-sm">
+                                <h5><i class="bi bi-cart-plus"></i> New Transaction</h5>
+                                <div class="row g-2 mt-3">
+                                    <div class="col-md-6"><input type="text" class="form-control" placeholder="Search plastic..."></div>
+                                    <div class="col-md-2"><button class="btn btn-primary-custom w-100" onclick="openAddToCartModal()">Add</button></div>
+                                </div>
+                                <table class="table mt-4">
+                                    <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th><th></th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Isahan (8x11)</td><td>2</td><td>12</td><td>24</td><td><i class="bi bi-pencil action-icon" onclick="openEditCartModal('Isahan')"></i> <i class="bi bi-trash text-danger action-icon" onclick="openDeleteConfirmModal()"></i></td></tr>
+                                        <tr><td>Dalawahan (10x14)</td><td>1</td><td>20</td><td>20</td><td><i class="bi bi-pencil action-icon" onclick="openEditCartModal('Dalawahan')"></i></td></tr>
+                                        <tr><td>Linaw 9x14</td><td>1</td><td>30</td><td>30</td><td><i class="bi bi-pencil action-icon" onclick="openEditCartModal('Linaw 9x14')"></i></td></tr>
+                                    </tbody>
+                                </table>
+                                <h4 class="text-end">Total: ₱74</h4>
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button class="btn btn-outline-custom" onclick="openVoidModal()">Void</button>
+                                    <button class="btn btn-primary-custom" onclick="openChargeModal()">Charge (₱74)</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="bg-white p-4 rounded-4 shadow-sm">
+                                <h6><i class="bi bi-cash"></i> Alkansya / Cash Drawer</h6>
+                                <p class="mb-1">Expected: ₱2,450<br>Actual: ₱2,430 <span class="badge bg-danger">-20</span></p>
+                                <hr>
+                                <p class="small text-secondary">Last closing: 7:00 PM</p>
+                                <button class="btn btn-warning-custom w-100" onclick="openCloseDayModal()"><i class="bi bi-cash-stack"></i> Close day</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SALES REPORT (graph click etc) -->
+                <section id="sales-section" style="display:none;">
+                    <h4>Sales history (last 7 days)</h4>
+                    <div class="bg-white p-3 rounded-4" onclick="openSalesGraphModal()" style="cursor:pointer;">
+                        <canvas id="dummyChart" width="400" height="150" style="background: #fafafa; border-radius:20px;"></canvas>
+                    </div>
+                    <table class="table table-custom mt-4">
+                        <thead><tr><th>Date</th><th>Transactions</th><th>Total</th><th>Payment</th><th>Details</th></tr></thead>
+                        <tbody>
+                            <tr><td>Mar 14</td><td>34</td><td>₱2,450</td><td>CASH</td><td><button class="btn btn-sm btn-outline-custom" onclick="openDailySalesModal('Mar 14')">view</button></td></tr>
+                            <tr><td>Mar 13</td><td>28</td><td>₱2,190</td><td>CASH</td><td><button class="btn btn-sm btn-outline-custom" onclick="openDailySalesModal('Mar 13')">view</button></td></tr>
+                            <tr><td>Mar 12</td><td>31</td><td>₱2,670</td><td>CASH</td><td><button class="btn btn-sm btn-outline-custom" onclick="openDailySalesModal('Mar 12')">view</button></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- PRODUCTS (static but with edit icons) -->
+                <section id="products-section" style="display:none;">
+                    <h4>Product master list <i class="bi bi-pencil action-icon ms-2" onclick="openEditProductModal()"></i></h4>
+                    <div class="table-custom p-3">
+                        <table class="table table-sm">
+                            <thead><tr><th>PER KILO</th><th>Plastic name/term</th><th>Price</th><th>Size</th><th>Unit</th><th></th></tr></thead>
+                            <tbody>
+                                <tr><td>1 kilo</td><td>ISAHAN/PLASTIC LABO</td><td>₱12</td><td>8x11</td><td>PER KILO</td><td><i class="bi bi-pencil action-icon" onclick="openEditProductModal('Isahan')"></i></td></tr>
+                                <tr><td>2 kilo</td><td>DALAWAHAN</td><td>₱20</td><td>10x14</td><td>PER KILO</td><td><i class="bi bi-pencil action-icon" onclick="openEditProductModal('Dalawahan')"></i></td></tr>
+                                <tr><td>3 kilo</td><td>TATLUHAN</td><td>₱35</td><td>12x18</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>5 kilo</td><td>LIMAHAN</td><td>₱50</td><td>14x20</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>7 kilo</td><td>PITUHAN PLAT</td><td>₱75</td><td>16x24</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>7 kilo</td><td>PITUHAN LINAW</td><td>₱150</td><td>16x24</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>7 kilo</td><td>PITUHAN ROLL</td><td>₱20</td><td>16x24</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>10 kilo</td><td>SAMPUAN ROLL</td><td>₱30</td><td>20x30</td><td>PER KILO</td><td></td></tr>
+                                <tr><td>Per slice</td><td>PLASTIC LINAW</td><td>₱30</td><td>9x14</td><td>PER SLICE</td><td></td></tr>
+                                <tr><td>Per slice</td><td>PLASTIC LINAW</td><td>₱30</td><td>9x16</td><td>PER SLICE</td><td></td></tr>
+                                <tr><td>large portion</td><td></td><td></td><td></td><td>LARGE PORTION</td><td></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SUPPLIERS -->
+                <section id="suppliers-section" style="display:none;">
+                    <h4>Suppliers <button class="btn btn-primary-custom btn-sm" onclick="openAddSupplierModal()"><i class="bi bi-plus"></i> add</button></h4>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">Plastic City Trading <span>delivery: Mon, Thu <i class="bi bi-pencil action-icon ms-2" onclick="openEditSupplierModal('Plastic City')"></i></span></li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">PolyMart Corp. <span>delivery: Tue, Fri <i class="bi bi-pencil action-icon ms-2" onclick="openEditSupplierModal('PolyMart')"></i></span></li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">Linaw Plastic Enterprises <span>delivery: Wed, Sat <i class="bi bi-pencil action-icon ms-2" onclick="openEditSupplierModal('Linaw Plastic')"></i></span></li>
+                    </ul>
+                </section>
+
+                <!-- DAILY CASH (alkansya) -->
+                <section id="cash-section" style="display:none;">
+                    <h4>Daily cash reconciliation <button class="btn btn-primary-custom btn-sm" onclick="openAddCashEntryModal()"><i class="bi bi-plus"></i> add entry</button></h4>
+                    <div class="bg-white p-4 rounded-4">
+                        <table class="table">
+                            <tr><th>Date</th><th>Expected</th><th>Actual (alkansya)</th><th>Difference</th><th>Action</th></tr>
+                            <tr><td>Mar 14, 2026</td><td>₱2,450</td><td>₱2,430</td><td class="text-danger">-₱20</td><td><i class="bi bi-pencil action-icon" onclick="openEditCashModal('Mar 14')"></i></td></tr>
+                            <tr><td>Mar 13, 2026</td><td>₱2,190</td><td>₱2,200</td><td class="text-success">+₱10</td><td><i class="bi bi-pencil action-icon" onclick="openEditCashModal('Mar 13')"></i></td></tr>
+                            <tr><td>Mar 12, 2026</td><td>₱2,670</td><td>₱2,670</td><td>₱0</td><td><i class="bi bi-pencil action-icon" onclick="openEditCashModal('Mar 12')"></i></td></tr>
+                        </table>
+                        <p class="text-muted">✅ replacing the alkansya guesswork — every peso tracked.</p>
+                    </div>
+                </section>
+
+                <!-- NO SCHEMA SECTION (removed as requested) -->
+            </div>
+            <!-- footer -->
+            <div class="footer-bar text-center mt-3">
+                <small>© 2026 PlasTrack — Group 5 - 404</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================== MODAL PLACEHOLDER (bootstrap) ================== -->
+<div class="modal fade" id="actionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="modalTitle">Action</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        placeholder
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary-custom" data-bs-dismiss="modal" onclick="alert('Demo action confirmed!')">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- simple vanilla JS: modals + section switch -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // bootstrap modal instance helper
+    let modalEl = document.getElementById('actionModal');
+    let modalTitle = document.getElementById('modalTitle');
+    let modalBody = document.getElementById('modalBody');
+    let bsModal = new bootstrap.Modal(modalEl);
+
+    function showModal(title, bodyText) {
+        modalTitle.innerText = title;
+        modalBody.innerText = bodyText;
+        bsModal.show();
+    }
+
+    // section switching (schema removed)
+    function showSection(sectionId) {
+        const sections = ['dashboard','inventory','pos','sales','products','suppliers','cash'];
+        sections.forEach(s => {
+            let sec = document.getElementById(s + '-section');
+            if(sec) sec.style.display = 'none';
+        });
+        document.getElementById(sectionId + '-section').style.display = 'block';
+
+        let titleMap = {
+            'dashboard':'Dashboard', 'inventory':'Inventory', 'pos':'Point of Sale',
+            'sales':'Sales Reports', 'products':'Products', 'suppliers':'Suppliers', 'cash':'Daily Cash'
+        };
+        document.getElementById('section-title').innerText = titleMap[sectionId] || 'Dashboard';
+
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
+        let activeNav = Array.from(document.querySelectorAll('.sidebar .nav-link')).find(link => link.getAttribute('onclick')?.includes(sectionId));
+        if(activeNav) activeNav.classList.add('active');
+    }
+
+    // ---------- interactive modals for every button ----------
+    function openSaleDetailsModal() { showModal('Today’s sales breakdown','Transaction #2401: ₱450\n#2402: ₱800\n#2403: ₱1,200'); }
+    function openAlkansyaModal() { showModal('Alkansya discrepancy','Expected: ₱2,450\nActual counted: ₱2,430\nDifference: -₱20 (short)'); }
+    function openLowStockModal() { showModal('Low stock items','• Tatluhan: 0\n• Pituhan Linaw: 1\n• Limahan: 2\n• Linaw 9x14: 15 (reorder point 20)'); }
+    function openCustomersModal() { showModal('Customer count','Today: 34 customers\nPeak hour: 9-10am (12 transactions)'); }
+    function openReorderModal(product) { showModal('Reorder ' + product,'Create purchase order for ' + product + '? Default qty: 10'); }
+    function openPurchaseOrderModal() { showModal('Create purchase order','New PO to supplier: Plastic City Trading\nItems: Tatluhan, Pituhan Linaw'); }
+    function openAdjustStockModal() { showModal('Adjust stock','Enter new stock count for selected product'); }
+    function openEditStockModal(prod, curr) { showModal('Edit stock: ' + prod,'Current stock: ' + curr + '. Update to:'); }
+    function openAddToCartModal() { showModal('Add to cart','Search “Isahan” → add 2 units?'); }
+    function openEditCartModal(item) { showModal('Edit cart item', 'Change quantity for ' + item); }
+    function openDeleteConfirmModal() { showModal('Remove item', 'Remove this item from transaction?'); }
+    function openVoidModal() { showModal('Void transaction','Void entire transaction? This cannot be undone.'); }
+    function openChargeModal() { showModal('Charge payment','Total: ₱74. Cash received?'); }
+    function openCloseDayModal() { showModal('End of day closing','Expected: ₱2,450\nActual: ₱2,430\nDifference: -₱20\nProceed with closing?'); }
+    function openSalesGraphModal() { showModal('Sales graph','Weekly trend: Mon 2.1k, Tue 2.3k, Wed 2.0k, Thu 2.45k'); }
+    function openDailySalesModal(day) { showModal('Sales for ' + day,'Total: ₱2,450 · 34 transactions · top product: Isahan'); }
+    function openEditProductModal(prod) { showModal('Edit product', 'Modify details for ' + (prod || 'selected product')); }
+    function openAddSupplierModal() { showModal('Add supplier','New supplier name, contact, delivery days'); }
+    function openEditSupplierModal(sup) { showModal('Edit supplier','Update ' + sup + ' details'); }
+    function openAddCashEntryModal() { showModal('Add cash entry','Date: Mar 15, expected amount, actual amount'); }
+    function openEditCashModal(date) { showModal('Edit cash entry','Adjust expected/actual for ' + date); }
+    function openNotificationModal() { showModal('Notifications','• 3 low stock alerts\n• 1 purchase order delivered\n• Alkansya discrepancy -₱20'); }
+
+    window.onload = function() { showSection('dashboard'); };
+</script>
+</body>
+</html>
